@@ -55,6 +55,8 @@
 | [`04-artifact.png`](04-artifact.png) | артефакт `tastyweek-app` (54,5 КБ) в прогоне |
 | [`05-docker-job.png`](05-docker-job.png) | job `docker`: сборка образа и smoke-тест `docker run` + `/api/menu` |
 | [`06-release.png`](06-release.png) | страница релиза `v1.0.0`: заметки по разделам и вложенный архив |
+| [`07-branch-protection-1.png`](07-branch-protection-1.png) | ruleset `protect-main`: статус Active, «Require a pull request before merging» (1 approval) |
+| [`07-branch-protection-2.png`](07-branch-protection-2.png) | ruleset `protect-main`: обязательные статус-проверки `lint`, `tests`, `build`, `docker` |
 
 > Размер артефакта в CI (54,5 КБ) и локальной сборки (≈55,3 КиБ) отличается
 > из-за окончаний строк и версии Python в окружении сборки; содержимое
