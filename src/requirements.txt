@@ -1,0 +1,10 @@
+fastapi==0.115.6
+uvicorn==0.34.0
+sqlalchemy==2.0.36
+aiosqlite==0.20.0
+# Версии pydantic и cryptography зафиксированы для одинаковой работы сборки
+# TastyWeek.exe на любых Windows 10/11 (в новых cryptography/pydantic-core
+# используется системная библиотека bcryptprimitives.dll, отсутствующая на
+# части версий Windows). Функциональность приложения не меняется.
+pydantic==2.5.3
+cryptography==41.0.7
