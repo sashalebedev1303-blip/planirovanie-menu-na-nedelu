@@ -31,11 +31,12 @@ jobs:
 
       - name: Проверка сборки
         run: |
-          if (!(Test-Path "dist/TastyWeek/TastyWeek.exe")) { throw "TastyWeek.exe не найден" }
-          Get-ChildItem dist/TastyWeek | Select-Object Name
+          if (!(Test-Path "src/dist/TastyWeek/TastyWeek.exe")) {
+            throw "TastyWeek.exe не найден"
+          }
 
       - name: Загрузка артефакта
         uses: actions/upload-artifact@v4
         with:
           name: TastyWeek-exe
-          path: dist/TastyWeek/
+          path: src/dist/TastyWeek/
