@@ -11,6 +11,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=8000 \
     OPEN_BROWSER=0 \
     DATABASE_PATH=/app/data/dacha.db
+    USE_HTTPS=0
 
 WORKDIR /app
 
