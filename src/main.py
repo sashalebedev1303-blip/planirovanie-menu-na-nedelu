@@ -2,8 +2,10 @@ import csv
 import json
 import os
 import random
+import sys
 from datetime import date as date_cls
 from datetime import datetime, timedelta
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -2425,10 +2427,65 @@ import uvicorn
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    # ЛР-9: параметры запуска вынесены в переменные окружения — в контейнере
-    # сервер слушает 0.0.0.0, а браузер на хосте не открывается.
+
+    # Кириллические сообщения не должны ронять запуск, если в консоли Windows
+    # выбрана кодировка без кириллицы (например, cp1252): переводим потоки
+    # вывода в UTF-8, непечатаемые символы просто заменяются.
+    for _stream in (sys.stdout, sys.stderr):
+        if _stream is not None:
+            try:
+                _stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+    # ==================== НАСТРОЙКА HTTPS ====================
+    # USE_HTTPS = 1 (по умолчанию) -> приложение откроется по
+    #     https://localhost:8443 (сертификат создаётся автоматически, gen_cert.py)
+    # USE_HTTPS = 0 -> обычный режим http://localhost:8000
+    # HOST / PORT / OPEN_BROWSER — переменные окружения (ЛР-9): один и тот же
+    # код работает на рабочей станции, в exe-сборке и в контейнере Docker.
+    # =========================================================
+    use_https = os.getenv("USE_HTTPS", "1") == "1"
     host = os.getenv("HOST", "127.0.0.1")
-    port = int(os.getenv("PORT", "8000"))
-    if os.getenv("OPEN_BROWSER", "1") != "0":
-        threading.Timer(1.5, lambda: webbrowser.open(f"http://localhost:{port}")).start()
-    uvicorn.run(app, host=host, port=port, log_config=None)
+
+    if use_https:
+        port = int(os.getenv("PORT", "8443"))
+
+        # Сертификаты храним рядом с exe (PyInstaller-сборка) или рядом с main.py
+        if getattr(sys, "frozen", False):
+            cert_dir = Path(sys.executable).parent / "certs"
+        else:
+            cert_dir = BASE_DIR / "certs"
+
+        cert_file = None
+        try:
+            from gen_cert import generate_cert
+            cert_file, key_file = generate_cert(cert_dir=cert_dir)
+        except Exception as e:
+            print("Не удалось создать SSL-сертификат, запускаюсь по HTTP.")
+            print("Причина:", e)
+
+        if cert_file:
+            if os.getenv("OPEN_BROWSER", "1") != "0":
+                threading.Timer(
+                    1.5,
+                    lambda: webbrowser.open(f"https://localhost:{port}"),
+                ).start()
+            uvicorn.run(
+                app,
+                host=host,
+                port=port,
+                log_config=None,
+                ssl_certfile=cert_file,
+                ssl_keyfile=key_file,
+            )
+        else:
+            port = int(os.getenv("PORT", "8000"))
+            if os.getenv("OPEN_BROWSER", "1") != "0":
+                threading.Timer(1.5, lambda: webbrowser.open(f"http://localhost:{port}")).start()
+            uvicorn.run(app, host=host, port=port, log_config=None)
+    else:
+        port = int(os.getenv("PORT", "8000"))
+        if os.getenv("OPEN_BROWSER", "1") != "0":
+            threading.Timer(1.5, lambda: webbrowser.open(f"http://localhost:{port}")).start()
+        uvicorn.run(app, host=host, port=port, log_config=None)

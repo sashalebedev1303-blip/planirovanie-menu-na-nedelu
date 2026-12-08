@@ -1,0 +1,42 @@
+# Сборка TastyWeek.exe на Windows-раннере GitHub Actions.
+# Запуск: вручную (Actions → Build TastyWeek.exe → Run workflow)
+# или автоматически при пуше тега вида v*.
+# Готовый exe появляется в артефактах запуска (dist/TastyWeek).
+name: Build TastyWeek.exe
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Установка зависимостей
+        working-directory: src
+        run: |
+          pip install -r requirements.txt
+          pip install pyinstaller==6.11.1
+
+      - name: Сборка exe
+        working-directory: src
+        run: python build_app.py
+
+      - name: Проверка сборки
+        run: |
+          if (!(Test-Path "src/dist/TastyWeek/TastyWeek.exe")) {
+            throw "TastyWeek.exe не найден"
+          }
+
+      - name: Загрузка артефакта
+        uses: actions/upload-artifact@v4
+        with:
+          name: TastyWeek-exe
+          path: src/dist/TastyWeek/

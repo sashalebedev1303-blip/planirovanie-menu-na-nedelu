@@ -5,8 +5,8 @@ import PyInstaller.__main__
 
 # Имя вашего главного файла
 MAIN_SCRIPT = 'main.py'
-# Имя папки, которая будет создана
-APP_NAME = 'DachaApp'
+# Имя исполняемого файла и папки сборки
+APP_NAME = 'TastyWeek'
 
 # Очистка старых сборок (если есть)
 if os.path.exists('build'):
@@ -33,6 +33,9 @@ PyInstaller.__main__.run([
     '--hidden-import=uvicorn.protocols.websockets.auto',
     '--hidden-import=uvicorn.lifespan',
     '--hidden-import=uvicorn.lifespan.on',
+    '--hidden-import=gen_cert',
+    '--hidden-import=cryptography',
+    '--hidden-import=cryptography.hazmat.primitives.serialization',
 ])
 
 print("Сборка завершена! Проверьте папку 'dist'.")
